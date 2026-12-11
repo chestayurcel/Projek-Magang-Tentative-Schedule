@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Calendar, Users, Building, Settings, LogOut, ChevronDown, ChevronRight, Shield, Activity, ClipboardCheck } from "lucide-react";
+import { Calendar, Users, Building, Settings, LogOut, ChevronDown, ChevronRight, Shield, Activity, ClipboardCheck, FileText } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useState, useEffect } from "react";
 
@@ -27,11 +27,16 @@ export default function Sidebar() {
 
   return (
     <aside className="w-64 bg-[#0c1040] text-white flex flex-col h-screen fixed top-0 left-0 shadow-2xl z-50">
-      <div className="p-6 border-b border-white/10 bg-[#0a0d36]">
-        <h1 className="text-2xl font-black tracking-widest text-white">
-          KAI <span className="text-[#ff7900]">DAOP 6</span>
-        </h1>
-        <p className="text-xs text-slate-300 mt-1.5 opacity-70 tracking-widest uppercase">Sistem Jadwal</p>
+      <div className="p-5 border-b border-white/10 bg-[#0a0d36] flex items-center gap-3">
+        <img
+          src={`${import.meta.env.BASE_URL}logo_kai_putih.png`}
+          alt="Logo PT KAI"
+          className="h-10 w-auto shrink-0"
+        />
+        <div>
+          <p className="text-sm font-bold text-white tracking-wide leading-tight">DAOP 6 Yogyakarta</p>
+          <p className="text-[10px] text-slate-400 tracking-widest uppercase mt-0.5">Sistem Jadwal</p>
+        </div>
       </div>
 
       <nav className="flex-1 p-4 space-y-1.5 overflow-y-auto">
@@ -39,8 +44,8 @@ export default function Sidebar() {
         <Link
           to="/dashboard"
           className={`flex items-center space-x-3 px-4 py-3.5 rounded-lg transition-all duration-200 ${
-            pathname === "/dashboard" 
-              ? "bg-[#ff7900] text-white shadow-md shadow-[#ff7900]/20" 
+            pathname === "/dashboard"
+              ? "bg-[#ff7900] text-white shadow-md shadow-[#ff7900]/20"
               : "hover:bg-white/5 text-slate-300 hover:text-white"
           }`}
         >
@@ -48,20 +53,22 @@ export default function Sidebar() {
           <span className="font-medium tracking-wide text-sm">Beranda Jadwal</span>
         </Link>
 
+        {/* Persetujuan Jadwal — diakses oleh SEMUA role (staff & supervisor utk
+            menerima/menolak undangan meeting, admin utk approve global queue). */}
+        <Link
+          to="/admin/schedules"
+          className={`flex items-center space-x-3 px-4 py-3.5 rounded-lg transition-all duration-200 ${
+            pathname === "/admin/schedules"
+              ? "bg-[#ff7900] text-white shadow-md shadow-[#ff7900]/20"
+              : "hover:bg-white/5 text-slate-300 hover:text-white"
+          }`}
+        >
+          <ClipboardCheck size={20} className={pathname === "/admin/schedules" ? "opacity-100" : "opacity-70"} />
+          <span className="font-medium tracking-wide text-sm">Persetujuan Jadwal</span>
+        </Link>
+
         {isAdmin && (
           <>
-            <Link
-              to="/admin/schedules"
-              className={`flex items-center space-x-3 px-4 py-3.5 rounded-lg transition-all duration-200 ${
-                pathname === "/admin/schedules" 
-                  ? "bg-[#ff7900] text-white shadow-md shadow-[#ff7900]/20" 
-                  : "hover:bg-white/5 text-slate-300 hover:text-white"
-              }`}
-            >
-              <ClipboardCheck size={20} className={pathname === "/admin/schedules" ? "opacity-100" : "opacity-70"} />
-              <span className="font-medium tracking-wide text-sm">Persetujuan Jadwal</span>
-            </Link>
-
             <Link
               to="/admin/users"
               className={`flex items-center space-x-3 px-4 py-3.5 rounded-lg transition-all duration-200 ${
@@ -77,13 +84,25 @@ export default function Sidebar() {
             <Link
               to="/admin/units"
               className={`flex items-center space-x-3 px-4 py-3.5 rounded-lg transition-all duration-200 ${
-                pathname === "/admin/units" 
-                  ? "bg-[#ff7900] text-white shadow-md shadow-[#ff7900]/20" 
+                pathname === "/admin/units"
+                  ? "bg-[#ff7900] text-white shadow-md shadow-[#ff7900]/20"
                   : "hover:bg-white/5 text-slate-300 hover:text-white"
               }`}
             >
               <Building size={20} className={pathname === "/admin/units" ? "opacity-100" : "opacity-70"} />
               <span className="font-medium tracking-wide text-sm">Manajemen Unit</span>
+            </Link>
+
+            <Link
+              to="/admin/recap"
+              className={`flex items-center space-x-3 px-4 py-3.5 rounded-lg transition-all duration-200 ${
+                pathname === "/admin/recap"
+                  ? "bg-[#ff7900] text-white shadow-md shadow-[#ff7900]/20"
+                  : "hover:bg-white/5 text-slate-300 hover:text-white"
+              }`}
+            >
+              <FileText size={20} className={pathname === "/admin/recap" ? "opacity-100" : "opacity-70"} />
+              <span className="font-medium tracking-wide text-sm">Rekapitulasi Jadwal</span>
             </Link>
           </>
         )}
