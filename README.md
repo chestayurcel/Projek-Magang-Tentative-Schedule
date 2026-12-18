@@ -1,36 +1,72 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Tentative Schedule KAI DAOP 6
 
-## Getting Started
+Aplikasi web internal untuk menyusun jadwal pegawai, mengelola undangan dan persetujuan kegiatan, serta membuat rekap jadwal di PT Kereta Api Indonesia Daerah Operasi 6 Yogyakarta.
 
-First, run the development server:
+## Fitur
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- Kalender jadwal pribadi, unit, dan bersama.
+- Pembuatan jadwal mandiri, delegasi, dan undangan rapat dengan beberapa peserta. Jadwal dapat berulang harian, mingguan, atau bulanan.
+- Notifikasi undangan, persetujuan jadwal, evaluasi realisasi kegiatan, dan pengajuan perubahan atau penghapusan jadwal.
+- Rekap jadwal yang sudah disetujui berdasarkan rentang tanggal, dengan lingkup pribadi atau unit dan ekspor PDF atau TXT. Rekap tersedia untuk Super Admin, Manajer, dan Asisten Manajer.
+- Pendaftaran pegawai, aktivasi akun, pengelolaan akun dan unit, serta login dengan NIPP atau email.
+
+## Struktur proyek
+
+| Lokasi | Isi |
+| --- | --- |
+| [`client/`](client/) | Frontend React dan TypeScript dengan Vite, Tailwind CSS, React Router, dan FullCalendar. |
+| [`server/`](server/) | API Express dengan autentikasi JWT, Prisma, dan MySQL. |
+| [`server/prisma/`](server/prisma/) | Skema database dan skrip seed untuk data uji. |
+| [`src/`](src/) | Implementasi awal berbasis Next.js. Panduan ini menggunakan frontend Vite dan backend Express pada branch `master`. |
+
+## Menjalankan secara lokal
+
+Gunakan **Node.js 22.12 atau versi yang lebih baru**, npm, dan MySQL. Dari folder proyek, pasang dependensi kedua aplikasi.
+
+```sh
+npm --prefix client ci
+npm --prefix server ci
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Buat database MySQL lokal bernama `kai_schedule`. Buat berkas `server/.env`, lalu sesuaikan akun MySQL dan isi `JWT_SECRET` dengan nilai acak yang panjang.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```dotenv
+DATABASE_URL="mysql://user:password@localhost:3306/kai_schedule"
+JWT_SECRET="ganti-dengan-secret-acak"
+JWT_EXPIRES_IN="7d"
+PORT=5000
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+`JWT_EXPIRES_IN` bersifat opsional dan menggunakan `7d` secara default. Pertahankan port `5000` untuk pengembangan karena alamat API pada frontend menggunakan port tersebut.
 
-## Learn More
+Terapkan skema Prisma ke database lokal, lalu jalankan backend.
 
-To learn more about Next.js, take a look at the following resources:
+```sh
+cd server
+npx prisma db push
+npm run dev
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Dari **terminal kedua**, jalankan frontend dari folder proyek.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```sh
+npm --prefix client run dev
+```
 
-## Deploy on Vercel
+- Buka [aplikasi lokal](http://localhost:5173/tentative-schedule/).
+- Cek backend melalui [`/api/health`](http://localhost:5000/api/health).
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### Membuat akun lokal pertama
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Jalankan `npx prisma studio` dari folder `server/` di terminal terpisah. Tambahkan satu baris pada tabel `Unit`, lalu daftarkan akun melalui halaman **Daftar** di aplikasi. Di Prisma Studio, buka tabel `User` dan ubah `account_status` akun tersebut menjadi `ACTIVE`. Untuk menguji fungsi administrasi, tetapkan role akun uji menjadi `SUPER_ADMIN`.
+
+## Build frontend
+
+Dari folder proyek, jalankan `npm --prefix client run build`. Skrip ini menjalankan pemeriksaan TypeScript sebelum menghasilkan `client/dist`. Backend dapat dijalankan dengan `npm --prefix server start` setelah database dan `server/.env` tersedia.
+
+Frontend produksi menggunakan awalan URL `/tentative-schedule/` dan memanggil `/api` pada origin yang sama. Untuk deployment intranet dengan reverse proxy, teruskan permintaan aset di bawah awalan tersebut ke path file statis yang disajikan Express dan arahkan rute halaman ke fallback SPA.
+
+## Dokumentasi
+
+- [Rencana pengujian STQA](https://github.com/chestayurcel/Projek-Magang-Tentative-Schedule/blob/master/STQA_TestPlan.md) mencakup autentikasi, hak akses, penjadwalan, notifikasi, dan ekspor rekap.
+- [Kontrak UI/UX](ui_contract.md) mencatat rancangan antarmuka awal.
